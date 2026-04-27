@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Sharique! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --neon-pink: #ff2d78;
+    --neon-cyan: #00f0ff;
+    --neon-yellow: #ffe600;
+    --neon-green: #39ff14;
+    --neon-orange: #ff7700;
+    --dark: #07000f;
+    --dark2: #110024;
+  }
+
+  body {
+    background: var(--dark);
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: none;
+    user-select: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 36px; height: 36px;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+    transition: transform .05s;
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.08) 2px, rgba(0,0,0,.08) 4px);
+    pointer-events: none; z-index: 100;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity .4s;
+    z-index: 10;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── INTRO SCREEN ── */
+  #intro {
+    background: radial-gradient(ellipse at center, #1a003a 0%, var(--dark) 70%);
+    gap: 20px; text-align: center; padding: 20px;
+  }
+  .arcade-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1rem, 4vw, 1.6rem);
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px var(--neon-yellow), 0 0 30px var(--neon-yellow), 0 0 60px #ff9900;
+    line-height: 1.6;
+    animation: titlePulse 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes titlePulse {
+    from { text-shadow: 0 0 8px var(--neon-yellow), 0 0 20px var(--neon-yellow); }
+    to   { text-shadow: 0 0 16px var(--neon-yellow), 0 0 50px var(--neon-yellow), 0 0 80px #ff9900; }
+  }
+  .name-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 10vw, 5rem);
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan), var(--neon-yellow));
+    background-size: 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: nameShift 2s linear infinite;
+  }
+  @keyframes nameShift { to { background-position: -200% 0; } }
+
+  .intro-sub {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.45rem, 1.8vw, .75rem);
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .instructions {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(0,240,255,.3);
+    border-radius: 12px;
+    padding: 16px 24px;
+    max-width: 420px;
+    width: 90%;
+  }
+  .instructions p {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.4rem, 1.5vw, .6rem);
+    color: rgba(255,255,255,.8);
+    line-height: 2;
+    text-align: left;
+  }
+  .instructions p span { color: var(--neon-yellow); }
+
+  .start-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.6rem, 2vw, .9rem);
+    padding: 16px 36px;
+    background: var(--neon-pink);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--neon-pink), 0 0 40px rgba(255,45,120,.4);
+    animation: btnPulse 1.2s ease-in-out infinite alternate;
+    transition: transform .1s;
+    letter-spacing: .05em;
+  }
+  .start-btn:hover { transform: scale(1.06); }
+  @keyframes btnPulse {
+    from { box-shadow: 0 0 12px var(--neon-pink); }
+    to   { box-shadow: 0 0 30px var(--neon-pink), 0 0 60px rgba(255,45,120,.5); }
+  }
+
+  /* ── GAME SCREEN ── */
+  #game { background: var(--dark); padding: 0; }
+
+  #gameCanvas {
+    display: block;
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* HUD */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px;
+    z-index: 50;
+    background: linear-gradient(to bottom, rgba(7,0,15,.9), transparent);
+  }
+  .hud-item {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.45rem, 1.5vw, .7rem);
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+  }
+  .hud-item span { color: var(--neon-yellow); }
+  #livesDisplay { color: var(--neon-pink); font-size: clamp(.6rem, 2vw, 1rem); }
+  #comboDisplay {
+    color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green);
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(.8rem, 2.5vw, 1.2rem);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+
+  /* ── WIN SCREEN ── */
+  #winScreen {
+    background: radial-gradient(ellipse at center, #001a3a 0%, var(--dark) 70%);
+    gap: 16px; text-align: center; padding: 20px;
+    overflow-y: auto;
+  }
+  .win-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 9vw, 4.5rem);
+    background: linear-gradient(90deg, #ff2d78, #ffe600, #00f0ff, #39ff14, #ff2d78);
+    background-size: 300%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: nameShift 1.5s linear infinite;
+    text-shadow: none;
+    line-height: 1.1;
+  }
+  .win-msg {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.45rem, 1.6vw, .75rem);
+    color: rgba(255,255,255,.85);
+    line-height: 2.2;
+    max-width: 500px;
+  }
+  .win-score {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.6rem, 2vw, 1rem);
+    color: var(--neon-yellow);
+    text-shadow: 0 0 12px var(--neon-yellow);
+  }
+  .cake-parade {
+    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    letter-spacing: 6px;
+    animation: parade 1s linear infinite;
+  }
+  @keyframes parade { from { letter-spacing: 4px; } to { letter-spacing: 12px; } }
+  .replay-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.5rem, 1.8vw, .75rem);
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--neon-cyan);
+    border: 2px solid var(--neon-cyan);
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 14px var(--neon-cyan);
+    transition: all .2s;
+    letter-spacing: .05em;
+  }
+  .replay-btn:hover { background: var(--neon-cyan); color: #000; }
+
+  /* ── GAME OVER SCREEN ── */
+  #gameOver {
+    background: radial-gradient(ellipse at center, #2a0010 0%, var(--dark) 70%);
+    gap: 20px; text-align: center; padding: 20px;
+  }
+  .over-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.2rem, 5vw, 2.5rem);
+    color: var(--neon-pink);
+    text-shadow: 0 0 20px var(--neon-pink), 0 0 50px var(--neon-pink);
+    animation: titlePulse 1s ease-in-out infinite alternate;
+  }
+  .over-msg {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(.4rem, 1.5vw, .65rem);
+    color: rgba(255,255,255,.7);
+    line-height: 2;
+  }
+
+  /* ── Confetti canvas ── */
+  #confettiCanvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 9;
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor">🧁</div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- INTRO -->
+<div class="screen" id="intro">
+  <div class="arcade-title">🎮 BIRTHDAY BLAST 🎮</div>
+  <div class="name-display">SHARIQUE HODA</div>
+  <div class="intro-sub">▶ PRESS START TO PLAY ◀</div>
+  <div class="instructions">
+    <p>🎂 <span>CATCH</span> the falling cakes</p>
+    <p>💀 <span>DODGE</span> the bombs</p>
+    <p>⭐ <span>COMBO</span> = bonus points</p>
+    <p>❤️ You have <span>3 lives</span></p>
+    <p>🏆 Reach <span>500 pts</span> to win!</p>
+  </div>
+  <button class="start-btn" id="startBtn">[ START GAME ]</button>
+</div>
+
+<!-- GAME -->
+<div class="screen hidden" id="game">
+  <canvas id="gameCanvas"></canvas>
+  <div id="hud">
+    <div class="hud-item">SCORE: <span id="scoreDisplay">0</span></div>
+    <div id="comboDisplay">🔥 COMBO x<span id="comboNum">0</span></div>
+    <div class="hud-item">LEVEL: <span id="levelDisplay">1</span></div>
+    <div id="livesDisplay">❤️❤️❤️</div>
+  </div>
+</div>
+
+<!-- WIN -->
+<div class="screen hidden" id="winScreen">
+  <div class="cake-parade">🎂🎂🎂🎂🎂</div>
+  <div class="win-title">HAPPY BIRTHDAY<br>SHARIQUE! 🎉</div>
+  <div class="win-score" id="winScore"></div>
+  <div class="win-msg">
+    You smashed it just like you smash every year! 🚀<br>
+    Wishing you a year full of wins, laughs,<br>
+    and zero bugs in production. 😂<br><br>
+    You're one of a kind, Sharique Hoda.<br>
+    Here's to YOUR day! 🥳
+  </div>
+  <div class="cake-parade">🎈🌟🎊🥳✨</div>
+  <button class="replay-btn" id="replayBtn">[ PLAY AGAIN ]</button>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen hidden" id="gameOver">
+  <div class="over-title">GAME OVER</div>
+  <div style="font-size:3rem">😭</div>
+  <div class="over-msg" id="overScore"></div>
+  <div class="over-msg">Sharique deserves better!<br>Try again! 💪</div>
+  <button class="replay-btn" id="retryBtn" style="margin-top:10px">[ TRY AGAIN ]</button>
+</div>
+
+<script>
+// ── Custom cursor ──
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+});
+
+// ── Confetti ──
+const confCanvas = document.getElementById('confettiCanvas');
+const confCtx = confCanvas.getContext('2d');
+let confParticles = [];
+function resizeConf() { confCanvas.width = innerWidth; confCanvas.height = innerHeight; }
+resizeConf(); window.addEventListener('resize', resizeConf);
+
+function spawnConfetti(n = 120) {
+  const cols = ['#ff2d78','#ffe600','#00f0ff','#39ff14','#ff7700','#fff'];
+  for (let i = 0; i < n; i++) {
+    confParticles.push({
+      x: Math.random() * innerWidth,
+      y: -10,
+      vx: (Math.random() - .5) * 6,
+      vy: Math.random() * 4 + 2,
+      w: Math.random() * 10 + 5,
+      h: Math.random() * 6 + 3,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - .5) * 8,
+      col: cols[Math.floor(Math.random() * cols.length)],
+      alpha: 1
+    });
+  }
+}
+function tickConfetti() {
+  confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  confParticles = confParticles.filter(p => p.alpha > 0);
+  for (const p of confParticles) {
+    p.x += p.vx; p.y += p.vy; p.rot += p.rotV;
+    if (p.y > confCanvas.height) p.alpha -= .05;
+    confCtx.save();
+    confCtx.globalAlpha = p.alpha;
+    confCtx.translate(p.x, p.y); confCtx.rotate(p.rot * Math.PI/180);
+    confCtx.fillStyle = p.col;
+    confCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confCtx.restore();
+  }
+  requestAnimationFrame(tickConfetti);
+}
+tickConfetti();
+
+// ── Game State ──
+const canvas = document.getElementById('gameCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H;
+
+function resizeCanvas() {
+  W = canvas.width  = innerWidth;
+  H = canvas.height = innerHeight;
+}
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+const ITEMS = {
+  cake:    { emoji: '🎂', points: 10,  size: 44, bad: false },
+  cupcake: { emoji: '🧁', points: 15,  size: 40, bad: false },
+  gift:    { emoji: '🎁', points: 20,  size: 42, bad: false },
+  balloon: { emoji: '🎈', points: 25,  size: 40, bad: false },
+  star:    { emoji: '⭐', points: 30,  size: 36, bad: false },
+  bomb:    { emoji: '💣', points: -1,  size: 42, bad: true  },
+  poop:    { emoji: '💩', points: -1,  size: 38, bad: true  },
+};
+const GOOD_TYPES = ['cake','cupcake','gift','balloon','star'];
+const BAD_TYPES  = ['bomb','poop'];
+
+let state, raf;
+
+function initState() {
+  return {
+    score: 0,
+    lives: 3,
+    level: 1,
+    combo: 0,
+    maxCombo: 0,
+    items: [],
+    particles: [],
+    playerX: W / 2,
+    frameCount: 0,
+    catcherW: 90,
+    spawnInterval: 70,
+    speed: 2.2,
+    phase: 'playing', // playing | over | win
+  };
+}
+
+let gs;
+let mouseX = W / 2;
+document.addEventListener('mousemove', e => { mouseX = e.clientX; });
+// Touch support
+document.addEventListener('touchmove', e => {
+  mouseX = e.touches[0].clientX;
+  e.preventDefault();
+}, { passive: false });
+
+function showScreen(id) {
+  ['intro','game','winScreen','gameOver'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('replayBtn').onclick = startGame;
+document.getElementById('retryBtn').onclick  = startGame;
+
+function startGame() {
+  gs = initState();
+  showScreen('game');
+  confParticles = [];
+  updateHUD();
+  if (raf) cancelAnimationFrame(raf);
+  loop();
+}
+
+function loop() {
+  if (gs.phase !== 'playing') return;
+  update();
+  draw();
+  raf = requestAnimationFrame(loop);
+}
+
+function update() {
+  gs.frameCount++;
+  gs.playerX += (mouseX - gs.playerX) * .18;
+
+  // Level scaling
+  gs.level = Math.floor(gs.score / 150) + 1;
+  gs.speed = 2.2 + gs.level * 0.45;
+  gs.spawnInterval = Math.max(28, 70 - gs.level * 6);
+  gs.catcherW = Math.max(55, 90 - gs.level * 3);
+
+  // Spawn items
+  if (gs.frameCount % gs.spawnInterval === 0) {
+    const isBad = Math.random() < Math.min(.25 + gs.level * .04, .4);
+    const pool  = isBad ? BAD_TYPES : GOOD_TYPES;
+    const type  = pool[Math.floor(Math.random() * pool.length)];
+    const def   = ITEMS[type];
+    gs.items.push({
+      type, ...def,
+      x: def.size/2 + Math.random() * (W - def.size),
+      y: -def.size,
+      vy: gs.speed + Math.random() * 1.2,
+      rotation: 0,
+      rotSpeed: (Math.random() - .5) * 4,
+    });
+  }
+
+  // Move & check items
+  for (let i = gs.items.length - 1; i >= 0; i--) {
+    const item = gs.items[i];
+    item.y += item.vy;
+    item.rotation += item.rotSpeed;
+
+    // Check catch
+    const catchTop = H - 70;
+    const cx = gs.playerX;
+    const hw = gs.catcherW / 2;
+    if (
+      item.y + item.size/2 > catchTop &&
+      item.y - item.size/2 < catchTop + 30 &&
+      item.x > cx - hw - item.size/2 &&
+      item.x < cx + hw + item.size/2
+    ) {
+      if (!item.bad) {
+        gs.combo++;
+        if (gs.combo > gs.maxCombo) gs.maxCombo = gs.combo;
+        const multiplier = Math.min(gs.combo, 5);
+        const pts = item.points * multiplier;
+        gs.score += pts;
+        spawnFloatText(item.x, item.y, `+${pts}`, gs.combo > 2 ? '#39ff14' : '#ffe600');
+        spawnBurst(item.x, item.y, '#ffe600');
+        showCombo();
+      } else {
+        gs.combo = 0;
+        gs.lives--;
+        spawnFloatText(item.x, item.y, '💥 OUCH!', '#ff2d78');
+        spawnBurst(item.x, item.y, '#ff2d78');
+        flashScreen();
+      }
+      gs.items.splice(i, 1);
+      updateHUD();
+      if (gs.lives <= 0) { endGame(false); return; }
+      if (gs.score >= 500) { endGame(true); return; }
+      continue;
+    }
+
+    // Missed good item
+    if (item.y > H + item.size) {
+      if (!item.bad) {
+        gs.combo = 0;
+        showCombo();
+      }
+      gs.items.splice(i, 1);
+    }
+  }
+
+  // Particles
+  for (let i = gs.particles.length - 1; i >= 0; i--) {
+    const p = gs.particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += .15; p.alpha -= .025; p.size *= .96;
+    if (p.alpha <= 0) gs.particles.splice(i, 1);
+  }
+}
+
+function draw() {
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#07000f');
+  bg.addColorStop(1, '#110024');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(0,240,255,.04)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Items
+  for (const item of gs.items) {
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.rotate(item.rotation * Math.PI / 180);
+    ctx.font = `${item.size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(item.emoji, 0, 0);
+    ctx.restore();
+  }
+
+  // Particles
+  for (const p of gs.particles) {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Float texts
+  for (const t of gs.floatTexts || []) {
+    ctx.save();
+    ctx.globalAlpha = t.alpha;
+    ctx.font = `bold ${t.size}px 'Fredoka One', cursive`;
+    ctx.fillStyle = t.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(t.text, t.x, t.y);
+    ctx.restore();
+    t.y -= 1.8; t.alpha -= .018;
+  }
+  gs.floatTexts = (gs.floatTexts || []).filter(t => t.alpha > 0);
+
+  // Catcher (plate)
+  const cx = gs.playerX;
+  const cy = H - 52;
+  const hw = gs.catcherW / 2;
+
+  // Glow
+  const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, hw + 20);
+  grd.addColorStop(0, 'rgba(0,240,255,.35)');
+  grd.addColorStop(1, 'rgba(0,240,255,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(cx - hw - 20, cy - 20, hw*2 + 40, 50);
+
+  // Plate body
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, hw, 14, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,240,255,.15)';
+  ctx.fill();
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 3;
+  ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 16;
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Name on catcher
+  ctx.font = `bold ${Math.max(10, gs.catcherW * .18)}px 'Fredoka One', cursive`;
+  ctx.fillStyle = '#00f0ff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SHARIQUE', cx, cy);
+
+  // Progress bar
+  const prog = Math.min(gs.score / 500, 1);
+  ctx.fillStyle = 'rgba(255,255,255,.1)';
+  ctx.beginPath(); ctx.roundRect(20, H - 18, W - 40, 8, 4); ctx.fill();
+  const barGrd = ctx.createLinearGradient(20, 0, 20 + (W-40)*prog, 0);
+  barGrd.addColorStop(0, '#ff2d78');
+  barGrd.addColorStop(.5, '#ffe600');
+  barGrd.addColorStop(1, '#39ff14');
+  ctx.fillStyle = barGrd;
+  ctx.beginPath(); ctx.roundRect(20, H - 18, (W-40)*prog, 8, 4); ctx.fill();
+}
+
+gs = { floatTexts: [] };
+
+function spawnFloatText(x, y, text, color) {
+  if (!gs.floatTexts) gs.floatTexts = [];
+  gs.floatTexts.push({ x, y, text, color, alpha: 1, size: 22 });
+}
+
+function spawnBurst(x, y, color) {
+  for (let i = 0; i < 14; i++) {
+    const angle = (i / 14) * Math.PI * 2;
+    const speed = 2 + Math.random() * 4;
+    gs.particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color, alpha: 1, size: 5 + Math.random() * 5
+    });
+  }
+}
+
+let flashAlpha = 0;
+function flashScreen() {
+  flashAlpha = .5;
+  const flashEl = document.createElement('div');
+  flashEl.style.cssText = `position:fixed;inset:0;background:#ff2d78;opacity:.35;pointer-events:none;z-index:200;animation:fadeOut .4s forwards`;
+  document.body.appendChild(flashEl);
+  const style = document.createElement('style');
+  style.textContent = '@keyframes fadeOut{to{opacity:0}}';
+  document.head.appendChild(style);
+  setTimeout(() => { flashEl.remove(); style.remove(); }, 400);
+}
+
+function showCombo() {
+  const el = document.getElementById('comboDisplay');
+  const numEl = document.getElementById('comboNum');
+  if (gs.combo > 1) {
+    numEl.textContent = gs.combo;
+    el.style.opacity = '1';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 1200);
+  } else {
+    el.style.opacity = '0';
+  }
+}
+
+function updateHUD() {
+  document.getElementById('scoreDisplay').textContent = gs.score;
+  document.getElementById('levelDisplay').textContent = gs.level;
+  const hearts = ['','❤️','❤️❤️','❤️❤️❤️'];
+  document.getElementById('livesDisplay').textContent = hearts[Math.max(0, gs.lives)] || '💔';
+}
+
+function endGame(won) {
+  gs.phase = won ? 'win' : 'over';
+  cancelAnimationFrame(raf);
+  if (won) {
+    spawnConfetti(200);
+    setTimeout(() => spawnConfetti(150), 600);
+    showScreen('winScreen');
+    document.getElementById('winScore').textContent = `FINAL SCORE: ${gs.score} | BEST COMBO: x${gs.maxCombo}`;
+  } else {
+    showScreen('gameOver');
+    document.getElementById('overScore').textContent = `SCORE: ${gs.score} pts`;
+  }
+}
+
+// Touch: move catcher
+canvas.addEventListener('touchstart', e => { mouseX = e.touches[0].clientX; }, { passive: true });
+</script>
+</body>
+</html>
